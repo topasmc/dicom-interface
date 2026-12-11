@@ -51,6 +51,8 @@ protected:
     rti::dataset* rti_ds_ = nullptr;
 
 public:
+    rti::treatment_machine<T>* GetTreatmentMachine () { return tx_machine_;}
+    rti::modality_type GetType() const { return mtype_; }
 
     /// Constructs treatment machine based on DICOM or specific file name.
     /// It reads in RT file recursively and construct a dataset tree
@@ -279,14 +281,16 @@ public:
 	( S beam_id,
       const rti::coordinate_transform<T> coord,
       float scale,
-      T     sid)
+      T     sid,
+      bool  dynamic_bypass_rs = false)
     {
         return  tx_machine_->create_beamsource(
                     this->get_beam_dataset(beam_id),
                     mtype_,
                     coord,
                     scale,
-                    sid);
+                    sid,
+                    dynamic_bypass_rs);
     }
 
    /// Gets time line object for given beam id, e.g., beam name or number

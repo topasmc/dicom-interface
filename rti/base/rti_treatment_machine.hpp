@@ -11,6 +11,7 @@
 #include <rti/base/rti_beamlet.hpp>
 
 namespace rti{
+    class rangeshifter;
 
 /// \class treatment_machine
 /// 
@@ -60,7 +61,12 @@ public:
         rti::modality_type m
     ) = 0 ;
 
-    
+    virtual rti::rangeshifter*
+    characterize_rangeshifter(
+        const rti::dataset* ds,
+        rti::modality_type mod)
+    { return nullptr; } // We do not use = 0 for backward compatibility or for machines that do not have it,
+                        //  to not force them to implement it
     
     /// Returns beamsource model 
     /// \param ds : pointer of dataset
@@ -77,6 +83,22 @@ public:
         const float source_to_isocenter_mm = 390.0  
     ) = 0 ;
 
+    /// Returns beamsource model 
+    /// \param ds : pointer of dataset
+    /// \param m  : modality type such as IMPT, US, PASSIVE, etc
+    /// \param pcoord: coordinate system of beam geometry including gantry, patient support, etc
+    /// \param scalefactor : total number of histories can be calculated using this number   
+    virtual 
+    rti::beamsource<T>
+    create_beamsource(
+        const rti::dataset* ds,
+        const rti::modality_type  m,
+        const rti::coordinate_transform<T> pcoord,
+        const float scalefactor,
+        const float source_to_isocenter_mm,
+        const bool dynamic_bypass_rs
+    ) 
+    { ; };
     
     /// Returns coordinate transform information 
     /// \param ds : pointer of dataset

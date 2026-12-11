@@ -33,7 +33,8 @@ typedef struct {
     float fwhm_x;   ///< The full-width-half maximum for x
     float fwhm_y;   ///< The full-width-hafl maximum for y
     float meterset; ///< The meterset weight, e.g.,MU or NP.
-} spot ;
+    bool hasRS;     ///< A boolean indicating whether the spot contains a range shifter
+  } spot;
 
 protected: 
 
@@ -86,6 +87,10 @@ public:
         auto seq_tags = &rti::seqtags_per_modality.at(mod);
         auto ictrl    = (*ds_)(seq_tags->at("ctrl"));
         for(auto b : ictrl){
+            auto rangeShifterSettingSeq = (*b)(seq_tags->at("rsss"))[0];
+            std::vector<std::string> inOrOut;
+            rangeShifterSettingSeq->get_values("RangeShifterSetting", inOrOut);
+            const bool hasRS = (inOrOut[0] == "IN");
             
             if ( (layer_nb++)%2) continue;
 
@@ -98,7 +103,7 @@ public:
 
             for(int j = 0 ; j < nb_pts[0] ; ++j){
                 tune_id_ = tune_id[0];
-                sequence_.push_back({energy[0], xy[j*2], xy[j*2+1], fwhm_xy[0], fwhm_xy[1], weight[j]});
+                sequence_.push_back({energy[0], xy[j*2], xy[j*2+1], fwhm_xy[0], fwhm_xy[1], weight[j], hasRS});
             }//per spot
             nb_spots_per_layer_.push_back(nb_pts[0]);
         }//per layer

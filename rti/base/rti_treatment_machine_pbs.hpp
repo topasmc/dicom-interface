@@ -74,6 +74,8 @@ protected:
     std::function<T(T, T, T, T, T)> intpl = 
         [](T x, T x0, T x1, T y0, T y1){return ( x1 == x0)? y0 : y0 + (x-x0)*(y1-y0)/(x1 - x0);};
         
+    /// The position of the downstream edge of the range shifter relative to the isocenter when it placed in beam in mm
+    float rangeShifterDownStreamEdge;
 public: 
     /// Default constructor
     pbs(): cm2mm(10.0), mm2cm(0.1)
@@ -185,7 +187,7 @@ public:
     /// Characterize beamlet for MODULATED beam
     virtual
     rti::beamlet<T>
-    characterize_beamlet(const rti::beam_module_ion::spot& s)
+    characterize_beamlet(const rti::beam_module_ion::spot& s, const bool dynamic_bypass_rs)
     {
 
 		//energy distribution
@@ -205,11 +207,11 @@ public:
 
         auto energy = new rti::norm_1d<T>({mid_e},{mid_de});
 
-        //X-Y position at at z
+        const float currentSID = (!s.hasRS && dynamic_bypass_rs) ? rangeShifterDownStreamEdge : rti::treatment_machine_ion<T>::source_to_isocenter_mm_;
+        
+        // X-Y position at at z
         rti::vec3<T> iso(s.x, s.y, 0);
-        rti::vec3<T> beam =
-			this->beam_starting_position(iso,
-								   rti::treatment_machine_ion<T>::source_to_isocenter_mm_);
+        rti::vec3<T> beam = this->beam_starting_position(iso, currentSID);
         rti::vec3<T> dir = iso - beam;
         dir.normalize(); 
          
@@ -225,6 +227,14 @@ public:
         auto beamlet = new rti::phsp_6d<T>(beamlet_mean, beamlet_sigm, corr);
 
         return rti::beamlet<T>(energy, beamlet);
+    }
+
+    /// Characterize beamlet for MODULATED beam
+    virtual
+    rti::beamlet<T>
+    characterize_beamlet(const rti::beam_module_ion::spot& S)
+    {
+        return characterize_beamlet(S, false);
     }
 
     
@@ -320,6 +330,7 @@ public:
             assert(lxyz.z>0);
             pxyz.z -= (lxyz.z*0.5 + geometry_spec_.rangeshifter_snout_gap) ;
         }
+        rangeShifterDownStreamEdge = pxyz.z  - lxyz.z*0.5;   
         std::cout<<"Range shifter thickness: " << lxyz.z
                      << " (mm) and position: " << pxyz.z <<" (mm)" << std::endl;
 
