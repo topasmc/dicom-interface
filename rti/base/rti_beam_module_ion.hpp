@@ -86,11 +86,16 @@ public:
         /// So we drop even layer.
         auto seq_tags = &rti::seqtags_per_modality.at(mod);
         auto ictrl    = (*ds_)(seq_tags->at("ctrl"));
+        std::vector<int> numberOfRangeShifters;
+        ds_->get_values("NumberOfRangeShifters", numberOfRangeShifters);
         for(auto b : ictrl){
-            auto rangeShifterSettingSeq = (*b)(seq_tags->at("rsss"))[0];
-            std::vector<std::string> inOrOut;
-            rangeShifterSettingSeq->get_values("RangeShifterSetting", inOrOut);
-            const bool hasRS = (inOrOut[0] == "IN");
+            bool hasRS = false;
+            if (numberOfRangeShifters[0] >= 1) {
+              auto rangeShifterSettingSeq = (*b)(seq_tags->at("rsss"))[0];
+              std::vector<std::string> inOrOut;
+              rangeShifterSettingSeq->get_values("RangeShifterSetting", inOrOut);
+              hasRS = (inOrOut[0] == "IN");
+            }
             
             if ( (layer_nb++)%2) continue;
 
