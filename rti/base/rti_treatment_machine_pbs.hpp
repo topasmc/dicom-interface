@@ -74,7 +74,10 @@ protected:
     std::function<T(T, T, T, T, T)> intpl = 
         [](T x, T x0, T x1, T y0, T y1){return ( x1 == x0)? y0 : y0 + (x-x0)*(y1-y0)/(x1 - x0);};
         
-    /// The position of the downstream edge of the range shifter relative to the isocenter when it placed in beam in mm
+    /// The position of the downstream edge of the range shifter relative to the isocenter when it is placed in beam in mm.
+    /// This variable is used for the dynamic proton position generation to account for range shifter settings varying within
+    /// a single rtplan. If no range shifters are present in the current rtplan or DynamicBypassRangeShifter was set to false,
+    /// this variable is not used and the protons are generated at the SID in all cases.
     float rangeShifterDownStreamEdge;
 public: 
     /// Default constructor

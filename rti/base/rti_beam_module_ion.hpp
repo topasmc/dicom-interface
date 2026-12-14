@@ -34,7 +34,7 @@ typedef struct {
     float fwhm_y;   ///< The full-width-hafl maximum for y
     float meterset; ///< The meterset weight, e.g.,MU or NP.
     bool hasRS;     ///< A boolean indicating whether the spot contains a range shifter
-  } spot;
+} spot;
 
 protected: 
 

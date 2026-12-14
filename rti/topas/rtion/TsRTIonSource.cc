@@ -146,6 +146,9 @@ TsRTIonSource::ResolveParameters()
             bds->get_values( "NumberOfRangeShifters", itmp);
             if(itmp[0]>=1){
                 rti_session_->GetTreatmentMachine()->characterize_rangeshifter(bds, rti_session_->GetType());
+            }else{
+                std::cout<<"DynamicBypassRangeShifter is being reset to False as no range shifter are present in the current rtplan."<<std::endl;
+                dynamic_bypass_rs = false;
             }
         }
 	}

@@ -88,6 +88,8 @@ public:
     /// \param m  : modality type such as IMPT, US, PASSIVE, etc
     /// \param pcoord: coordinate system of beam geometry including gantry, patient support, etc
     /// \param scalefactor : total number of histories can be calculated using this number   
+    /// \param dynamic_bypass_rs : a boolean indicating whether dynamic position of proton generation
+    /// is used to bypass range shifters accounting for range shifter settings variation
     virtual 
     rti::beamsource<T>
     create_beamsource(
