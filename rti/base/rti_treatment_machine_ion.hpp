@@ -116,6 +116,30 @@ public:
         const float scalefactor = -1,
         const float source_to_isocenter_mm = 390.0)
     {
+        return create_beamsource(ds, m, pcoord, scalefactor, source_to_isocenter_mm, false);
+    }
+
+    /// Returns beamsource object
+    /// \param ds one-item of IonBeamSequence
+    /// \param m  modality type, e.g., RTIP or RTIBTR
+    /// \param pcoord  coordinate transform to map global coordinate system
+    /// \param scalefactor a downscale factor, i.e., particles per history.
+    ///        -1 means any of beamlet generates one history (usefule for debugging).
+    /// \param source_to_isocenter_mm distance the histories are generated.
+    /// \note user don't have to touch this part typically.
+    /// \note currently we support only MODULATED beam
+    /// \note maybe return const rti::beamsource<T>& ?
+    ///
+    virtual
+    rti::beamsource<T>
+    create_beamsource(
+        const rti::dataset* ds,
+        const rti::modality_type  m,
+        const rti::coordinate_transform<T> pcoord,
+        const float scalefactor,
+        const float source_to_isocenter_mm,
+        const bool dynamic_bypass_rs)
+    {
 
         treatment_machine<T>::source_to_isocenter_mm_ = source_to_isocenter_mm;
 
@@ -164,21 +188,32 @@ public:
             ///            its number of histories,
             ///            coordinate system
             ///            beamlet time on/off
-            beamsource.append_beamlet(this->characterize_beamlet(spots[i]),
-                                      nb_histories,
-                                      pcoord,
-                                      time_on_off[0],
-                                      time_on_off[1]);
+            if (dynamic_bypass_rs) 
+                beamsource.append_beamlet(this->characterize_beamlet(spots[i], dynamic_bypass_rs),
+                                        nb_histories,
+                                        pcoord,
+                                        time_on_off[0],
+                                        time_on_off[1]);
+            else
+                beamsource.append_beamlet(this->characterize_beamlet(spots[i]),
+                                        nb_histories,
+                                        pcoord,
+                                        time_on_off[0],
+                                        time_on_off[1]);
 
 	}
         return beamsource;
     }
 
-
     /// User method to characterize MODULATED beamlet based on spot information from DICOM.
     virtual
     rti::beamlet<T>
     characterize_beamlet(const rti::beam_module_ion::spot& s) = 0;
+
+    /// User method to characterize MODULATED beamlet based on spot information from DICOM with dynamic range shifter bypass option.
+    virtual
+    rti::beamlet<T>
+    characterize_beamlet(const rti::beam_module_ion::spot& s, const bool dynamic_bypass_rs) { return {};}
 
     /// User method to characterize beam delivery time
     /// on_time, off_time by default 1 sec and 0 sec

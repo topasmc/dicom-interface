@@ -133,6 +133,26 @@ TsRTIonSource::ResolveParameters()
         sid_mm = fPm->GetDoubleParameter(GetFullParmName("sid"), "Length")/mm;
     }
 
+    bool dynamic_bypass_rs = false; 
+	if (fPm->ParameterExists(GetFullParmName("DynamicBypassRangeShifter")))
+	{
+		dynamic_bypass_rs = fPm->GetBooleanParameter(GetFullParmName("DynamicBypassRangeShifter"));
+        if(dynamic_bypass_rs) { // Workaround since TsRTIonComponents uses Construct and calls
+                                //  characterizeRS but here we are in TsRTIonSource which has a
+                                //  new rti sessions and we need to preload the info of the RS for
+                                //  calculating the start position when dynamicRS
+            auto bds = beam_id.type == rti::beam_id_type::NUM ? rti_session_->get_beam_dataset(beam_id.number) : rti_session_->get_beam_dataset(beam_id.name);
+            std::vector<int> itmp;
+            bds->get_values( "NumberOfRangeShifters", itmp);
+            if(itmp[0]>=1){
+                rti_session_->GetTreatmentMachine()->characterize_rangeshifter(bds, rti_session_->GetType());
+            }else{
+                std::cout<<"DynamicBypassRangeShifter is being reset to False as no range shifters are present in the current rtplan."<<std::endl;
+                dynamic_bypass_rs = false;
+            }
+        }
+	}
+
     /**
      * patient's position information & dosegrid
      */
@@ -207,8 +227,8 @@ TsRTIonSource::ResolveParameters()
                                                     beam_id.number,
                                                     rt_coordinate_topas,
                                                     particles_per_history,
-                                                    sid_mm
-                                                    );
+                                                    sid_mm,
+                                                    dynamic_bypass_rs);
 
             break;
         case rti::beam_id_type::STR: 
@@ -216,8 +236,8 @@ TsRTIonSource::ResolveParameters()
                                                     beam_id.name,
                                                     rt_coordinate_topas,
                                                     particles_per_history,
-                                                    sid_mm
-                                                    );
+                                                    sid_mm,
+                                                    dynamic_bypass_rs);
             break;
     }
 
